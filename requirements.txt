@@ -1,0 +1,7 @@
+numpy
+pandas
+scipy
+matplotlib
+scikit-learn
+scikit-fuzzy==0.5.0
+networkx

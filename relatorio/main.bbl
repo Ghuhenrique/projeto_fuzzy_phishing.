@@ -1,0 +1,54 @@
+\begin{thebibliography}{}
+
+\bibitem[Aburrous et~al. 2010]{aburrous2010}
+Aburrous, M., Hossain, M.~A., Dahal, K., and Thabtah, F. (2010).
+\newblock Intelligent phishing detection system for e-banking using fuzzy data
+  mining.
+\newblock {\em Expert Systems with Applications}, 37(12):7913--7921.
+
+\bibitem[Barraclough et~al. 2013]{barraclough2013}
+Barraclough, P.~A., Hossain, M.~A., Tahir, M.~A., Sexton, G., and Aslam, N.
+  (2013).
+\newblock Intelligent phishing detection and protection scheme for online
+  transactions.
+\newblock {\em Expert Systems with Applications}, 40(11):4697--4706.
+
+\bibitem[Mamdani and Assilian 1975]{mamdani1975}
+Mamdani, E.~H. and Assilian, S. (1975).
+\newblock An experiment in linguistic synthesis with a fuzzy logic controller.
+\newblock {\em International Journal of Man-Machine Studies}, 7(1):1--13.
+
+\bibitem[Mohammad and McCluskey 2012]{uci2012}
+Mohammad, R. and McCluskey, L. (2012).
+\newblock Phishing websites [dataset].
+\newblock UCI Machine Learning Repository.
+\newblock \url{https://doi.org/10.24432/C51W2X}.
+
+\bibitem[Mohammad et~al. 2012]{mohammad2012}
+Mohammad, R.~M., Thabtah, F., and McCluskey, L. (2012).
+\newblock An assessment of features related to phishing websites using an
+  automated technique.
+\newblock In {\em International Conference for Internet Technology and Secured
+  Transactions (ICITST)}, pages 492--497, Londres. IEEE.
+
+\bibitem[Pedregosa et~al. 2011]{pedregosa2011}
+Pedregosa, F. et~al. (2011).
+\newblock Scikit-learn: Machine learning in {Python}.
+\newblock {\em Journal of Machine Learning Research}, 12:2825--2830.
+
+\bibitem[Schwartz 2008]{schwartz2008}
+Schwartz, M.~A. (2008).
+\newblock The importance of stupidity in scientific research.
+\newblock {\em Journal of Cell Science}, 121:1771.
+
+\bibitem[{Scikit-Fuzzy Development Team} 2024]{skfuzzy}
+{Scikit-Fuzzy Development Team} (2024).
+\newblock scikit-fuzzy: Fuzzy logic toolkit for {SciPy}.
+\newblock \url{https://github.com/scikit-fuzzy/scikit-fuzzy}.
+
+\bibitem[Zadeh 1965]{zadeh1965}
+Zadeh, L.~A. (1965).
+\newblock Fuzzy sets.
+\newblock {\em Information and Control}, 8(3):338--353.
+
+\end{thebibliography}

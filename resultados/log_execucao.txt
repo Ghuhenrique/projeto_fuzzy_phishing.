@@ -1,0 +1,52 @@
+Linhas no arquivo: 11055 | sem duplicatas: 5849
+Classes: {1: 3019, 0: 2830} (1 = phishing)
+Top 2 características no treino: ['SSLfinal_State', 'URL_of_Anchor'] [0.699, 0.678]
+
+=== Conjunto de teste (30%) ===
+          metodo  n_regras  acuracia  precisao  recall    f1
+   Regra simples         1     0.689     0.902   0.446 0.597
+         Fuzzy-2         9     0.723     0.749   0.696 0.722
+         Fuzzy-4        11     0.775     0.763   0.818 0.790
+      Fuzzy-Top2         9     0.892     0.902   0.886 0.894
+Árvore (prof. 3)         7     0.897     0.907   0.893 0.900
+ Árvore completa       358     0.903     0.922   0.887 0.904
+
+=== Treino (70%) - métodos sem aprendizado ===
+ acuracia  precisao  recall    f1        metodo
+    0.695     0.920   0.449 0.603 Regra simples
+    0.741     0.768   0.713 0.739       Fuzzy-2
+    0.795     0.784   0.831 0.807       Fuzzy-4
+    0.900     0.904   0.902 0.903    Fuzzy-Top2
+
+=== Validação cruzada (5 partes): média e desvio ===
+                 acuracia        precisao        recall            f1       
+                     mean    std     mean    std   mean    std   mean    std
+metodo                                                                      
+Regra simples       0.693  0.012    0.914  0.012  0.448  0.020  0.601  0.020
+Fuzzy-2             0.735  0.011    0.762  0.004  0.708  0.033  0.734  0.017
+Fuzzy-4             0.789  0.010    0.778  0.011  0.827  0.016  0.802  0.010
+Fuzzy-Top2          0.897  0.006    0.903  0.008  0.897  0.004  0.900  0.006
+Árvore (prof. 3)    0.914  0.006    0.925  0.008  0.907  0.005  0.916  0.005
+Árvore completa     0.925  0.007    0.937  0.008  0.916  0.013  0.926  0.007
+
+Regras da árvore de profundidade 3:
+|--- SSLfinal_State <= 0.50
+|   |--- URL_of_Anchor <= -0.50
+|   |   |--- class: 1
+|   |--- URL_of_Anchor >  -0.50
+|   |   |--- Links_in_tags <= -0.50
+|   |   |   |--- class: 1
+|   |   |--- Links_in_tags >  -0.50
+|   |   |   |--- class: 1
+|--- SSLfinal_State >  0.50
+|   |--- URL_of_Anchor <= -0.50
+|   |   |--- Prefix_Suffix <= 0.00
+|   |   |   |--- class: 1
+|   |   |--- Prefix_Suffix >  0.00
+|   |   |   |--- class: 0
+|   |--- URL_of_Anchor >  -0.50
+|   |   |--- Links_in_tags <= -0.50
+|   |   |   |--- class: 0
+|   |   |--- Links_in_tags >  -0.50
+|   |   |   |--- class: 0
+

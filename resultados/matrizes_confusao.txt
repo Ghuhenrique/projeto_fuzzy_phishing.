@@ -1,0 +1,24 @@
+Regra simples
+  real legítimo: [805  44]
+  real phishing: [502 404]
+
+Fuzzy-2
+  real legítimo: [637 212]
+  real phishing: [275 631]
+
+Fuzzy-4
+  real legítimo: [619 230]
+  real phishing: [165 741]
+
+Fuzzy-Top2
+  real legítimo: [762  87]
+  real phishing: [103 803]
+
+Árvore (prof. 3)
+  real legítimo: [766  83]
+  real phishing: [ 97 809]
+
+Árvore completa
+  real legítimo: [781  68]
+  real phishing: [102 804]
+

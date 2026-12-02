@@ -1,0 +1,326 @@
+\documentclass[12pt]{article}
+
+\usepackage{sbc-template}
+\usepackage{graphicx,url}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{booktabs}
+\usepackage{float}
+
+% Português: usa o babel se estiver instalado (no Overleaf está)
+\IfFileExists{portuges.ldf}{\usepackage[brazil]{babel}}{%
+  \renewcommand{\figurename}{Figura}
+  \renewcommand{\tablename}{Tabela}
+  \renewcommand{\refname}{Referências}}
+
+\graphicspath{{figuras/}}
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\bottomfraction}{0.8}
+\renewcommand{\textfraction}{0.07}
+\renewcommand{\floatpagefraction}{0.85}
+\sloppy
+\raggedbottom
+
+\title{Detecção de Sites de Phishing com Lógica Fuzzy:\\
+uma Comparação com Árvores de Decisão}
+
+\author{Nome do Aluno 1\inst{1}, Nome do Aluno 2\inst{1}}
+
+\address{Curso Superior de Tecnologia em Sistemas para Internet\\
+  Universidade Estadual de Goiás (UEG)\\
+  \email{\{aluno1,aluno2\}@aluno.ueg.br}
+}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+  Phishing websites imitate real websites to steal user data. In this work we
+  tested whether a fuzzy system with few rules can detect phishing as well as a
+  decision tree. We used the UCI Phishing Websites dataset (5,849 sites after
+  removing duplicates) and compared a simple rule, three fuzzy systems and two
+  decision trees. Fuzzy systems built from our intuition reached an F1 score of
+  only 0.72 and 0.79. A fuzzy system using the two features most related to
+  phishing reached 0.89, almost the same as a depth-3 tree (0.90), with 9
+  readable rules. The main lesson was that choosing the right inputs mattered
+  more than the technique.
+\end{abstract}
+
+\begin{resumo}
+  Sites de phishing imitam sites verdadeiros para roubar dados dos usuários.
+  Neste trabalho, testamos se um sistema fuzzy com poucas regras consegue
+  detectar phishing tão bem quanto uma árvore de decisão. Usamos o dataset
+  \textit{Phishing Websites} da UCI (5.849 sites depois de remover duplicatas)
+  e comparamos uma regra simples, três sistemas fuzzy e duas árvores de
+  decisão. Os sistemas fuzzy montados pela nossa intuição tiveram F1 de apenas
+  0,72 e 0,79. Já um sistema fuzzy com as duas características mais ligadas ao
+  phishing chegou a 0,89, quase igual a uma árvore de profundidade 3 (0,90), com
+  9 regras fáceis de ler. A principal lição foi que escolher bem as entradas
+  importou mais do que a técnica usada.
+\end{resumo}
+
+\section{Introdução}
+
+Phishing é um golpe em que um site falso imita um site verdadeiro (de um banco
+ou de uma loja, por exemplo) para roubar senhas e dados de cartão. Uma forma de
+proteger o usuário é analisar características da URL e da página, como o uso de
+HTTPS, a idade do domínio e para onde apontam os links, e decidir se o site é
+suspeito.
+
+Muitos trabalhos usam aprendizado de máquina para isso, mas alguns modelos
+funcionam como uma ``caixa-preta'': acertam, mas não explicam por quê. A lógica
+fuzzy \cite{zadeh1965} permite escrever regras parecidas com o raciocínio de uma
+pessoa, como ``\textit{se a segurança do site é suspeita e o conteúdo é
+suspeito, então o risco é alto}''. Isso facilita explicar a decisão para o
+usuário ou para a equipe de segurança. Como sugere \cite{schwartz2008},
+escolhemos uma pergunta cuja resposta não sabíamos de antemão.
+
+\textbf{Pergunta de pesquisa:} um sistema fuzzy com poucas regras, a partir de
+características da URL e do site, detecta phishing tão bem quanto uma árvore de
+decisão, mesmo sendo mais fácil de explicar?
+
+\textbf{Hipótese inicial:} esperávamos que o sistema fuzzy ficasse um pouco
+abaixo da árvore, mas bem acima de uma regra simples, e que usar mais entradas
+(4 em vez de 2) melhorasse o resultado.
+
+\section{Trabalhos Relacionados}
+
+\cite{mohammad2012} estudaram quais características ajudam a diferenciar sites
+de phishing de sites legítimos e criaram uma ferramenta para extraí-las
+automaticamente. Esse trabalho deu origem ao dataset que usamos \cite{uci2012}.
+
+\cite{aburrous2010} usaram lógica fuzzy junto com mineração de dados para
+avaliar o risco de phishing em sites de bancos. Eles organizaram 27
+características em seis critérios, parecido com o que fizemos ao agrupar as
+características em indicadores.
+
+\cite{barraclough2013} usaram um sistema neuro-fuzzy, que junta lógica fuzzy e
+redes neurais, com 5 entradas para detectar phishing em transações online. Nesse
+caso as regras são aprendidas a partir dos dados, e não escritas à mão.
+
+A diferença do nosso trabalho é comparar, nos mesmos dados, regras fuzzy
+escritas à mão com uma árvore de decisão, olhando também quantas regras cada
+modelo precisa.
+
+\section{Metodologia}
+
+\subsection{Dados}
+
+Usamos o dataset \textit{Phishing Websites} da UCI \cite{uci2012}, com 11.055
+sites e 30 características. Cada característica vale 1 (parece legítimo),
+0 (suspeito) ou $-1$ (parece phishing). Ao explorar os dados, percebemos que
+\textbf{5.206 linhas eram repetidas}. Se elas ficassem, o mesmo site poderia
+cair no treino e no teste, e a árvore pareceria melhor do que é: com as
+duplicatas, a árvore completa tinha F1 de 0,958; sem elas, 0,926. Por isso
+removemos as repetições e ficamos com \textbf{5.849 sites} (3.019 de phishing e
+2.830 legítimos).
+
+Separamos 70\% dos sites para treino e 30\% para teste (1.755 sites), mantendo
+a proporção de cada classe. As regras fuzzy foram pensadas olhando só o treino,
+e o teste ficou guardado para a avaliação final.
+
+\subsection{Indicadores usados como entrada}
+
+Para não precisar de 30 entradas no sistema fuzzy, juntamos as características
+em quatro indicadores, de acordo com o que cada uma significa. Cada indicador é
+a média das características do grupo e vai de $-1$ a 1:
+\begin{itemize}
+  \item \textbf{URL}: IP no lugar do domínio, tamanho da URL, símbolo ``@'',
+        hífen no domínio e quantidade de subdomínios;
+  \item \textbf{Segurança}: estado do certificado HTTPS, idade do domínio e
+        registro DNS;
+  \item \textbf{Conteúdo}: de onde vêm as imagens e os links da página e para
+        onde o formulário envia os dados;
+  \item \textbf{Popularidade}: tráfego do site, PageRank e se está indexado no
+        Google.
+\end{itemize}
+
+\subsection{Sistemas fuzzy}
+
+Usamos sistemas fuzzy do tipo Mamdani \cite{mamdani1975}, implementados com a
+biblioteca \textit{scikit-fuzzy} \cite{skfuzzy}. Cada entrada tem três termos
+(suspeito, neutro e confiável), e a saída é o \textbf{risco de phishing}, de 0 a
+100, com os termos baixo, médio e alto (Figura~\ref{fig:mf}). Se o risco der 50
+ou mais, o site é classificado como phishing.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.8\textwidth]{pertinencia.png}
+\caption{Funções de pertinência das entradas (esquerda) e da saída (direita).}
+\label{fig:mf}
+\end{figure}
+
+Montamos três sistemas:
+\begin{itemize}
+  \item \textbf{Fuzzy-2}: entradas URL e Segurança, com 9 regras (todas as
+        combinações). Exemplo: \textit{SE segurança é suspeita E URL é neutra
+        ENTÃO risco é alto}.
+  \item \textbf{Fuzzy-4}: as quatro entradas, com 11 regras escritas por nós.
+        Exemplo: \textit{SE conteúdo é suspeito E popularidade é suspeita ENTÃO
+        risco é alto}.
+  \item \textbf{Fuzzy-Top2}: as mesmas 9 regras do Fuzzy-2, mas usando direto
+        as duas características que mais se relacionam com o phishing no
+        conjunto de treino: o estado do HTTPS (\textit{SSLfinal\_State},
+        correlação 0,70) e os links da página que apontam para outros domínios
+        (\textit{URL\_of\_Anchor}, correlação 0,68).
+\end{itemize}
+
+\subsection{Comparações e métricas}
+
+Comparamos os sistemas fuzzy com:
+\begin{itemize}
+  \item \textbf{Regra simples}: é phishing se o site não tem HTTPS confiável
+        \textbf{e} o domínio tem menos de 6 meses;
+  \item \textbf{Árvore de decisão com profundidade 3}, do
+        \textit{scikit-learn} \cite{pedregosa2011}, que gera poucas regras e
+        também é fácil de explicar;
+  \item \textbf{Árvore de decisão completa}, sem limite de profundidade.
+\end{itemize}
+
+Consideramos o phishing como a classe ``positiva'' e usamos quatro métricas:
+\textbf{acurácia} (quanto o modelo acerta no geral), \textbf{precisão} (dos
+sites que o modelo marcou como phishing, quantos eram mesmo),
+\textbf{recall} (dos sites de phishing, quantos o modelo encontrou) e
+\textbf{F1} (equilíbrio entre precisão e recall). Também olhamos a matriz de
+confusão. Para ver se os resultados se mantinham, repetimos tudo com validação
+cruzada de 5 partes.
+
+\section{Resultados}
+
+A Tabela~\ref{tab:teste} e a Figura~\ref{fig:barras} mostram os resultados no
+conjunto de teste.
+
+\begin{table}[H]
+\centering
+\caption{Resultados no conjunto de teste (1.755 sites). Nas árvores, o número
+de regras é o número de folhas.}
+\label{tab:teste}
+\small
+\begin{tabular}{lccccc}
+\toprule
+Método & Regras & Acurácia & Precisão & Recall & F1 \\
+\midrule
+Regra simples    & 1   & 0,689 & 0,902 & 0,446 & 0,597 \\
+Fuzzy-2          & 9   & 0,723 & 0,749 & 0,696 & 0,722 \\
+Fuzzy-4          & 11  & 0,775 & 0,763 & 0,818 & 0,790 \\
+Fuzzy-Top2       & 9   & 0,892 & 0,902 & 0,886 & 0,894 \\
+Árvore (prof. 3) & 7   & 0,897 & 0,907 & 0,893 & 0,900 \\
+Árvore completa  & 358 & 0,903 & 0,922 & 0,887 & 0,904 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.8\textwidth]{metricas.png}
+\caption{Métricas de cada método no conjunto de teste.}
+\label{fig:barras}
+\end{figure}
+
+A \textbf{regra simples} quase não erra quando acusa um site (precisão de
+0,90), mas deixa passar mais da metade dos sites de phishing (recall de 0,45).
+O motivo é que quase metade dos sites de phishing (48\%) tem domínio com mais
+de 6 meses e, por isso, escapa da regra.
+
+Os sistemas fuzzy montados pela nossa intuição melhoraram o recall, mas ficaram
+bem abaixo da árvore: F1 de 0,72 (Fuzzy-2) e 0,79 (Fuzzy-4). Usar quatro
+entradas foi melhor do que usar duas, como esperávamos. Já o
+\textbf{Fuzzy-Top2} chegou a F1 de 0,894, muito perto da árvore de
+profundidade 3 (0,900) e da árvore completa (0,904).
+
+A Figura~\ref{fig:matrizes} mostra os erros de cada método. O Fuzzy-Top2 e a
+árvore de profundidade 3 erram quase a mesma quantidade de sites. O Fuzzy-4
+marca muitos sites legítimos como phishing (230 alarmes falsos).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.92\textwidth]{matrizes.png}
+\caption{Matrizes de confusão no conjunto de teste.}
+\label{fig:matrizes}
+\end{figure}
+
+A validação cruzada (Tabela~\ref{tab:cv}) confirmou a mesma ordem entre os
+métodos, com pouca variação entre as partes. Nela, a diferença entre a árvore
+de profundidade 3 e o Fuzzy-Top2 ficou um pouco maior (0,916 contra 0,900 de
+F1), mas a árvore continuou na frente por pouco.
+
+\begin{table}[H]
+\centering
+\caption{Validação cruzada com 5 partes (média $\pm$ desvio padrão).}
+\label{tab:cv}
+\small
+\begin{tabular}{lcc}
+\toprule
+Método & Acurácia & F1 \\
+\midrule
+Regra simples    & 0,693 $\pm$ 0,012 & 0,601 $\pm$ 0,020 \\
+Fuzzy-2          & 0,735 $\pm$ 0,011 & 0,734 $\pm$ 0,017 \\
+Fuzzy-4          & 0,789 $\pm$ 0,010 & 0,802 $\pm$ 0,010 \\
+Fuzzy-Top2       & 0,897 $\pm$ 0,006 & 0,900 $\pm$ 0,006 \\
+Árvore (prof. 3) & 0,914 $\pm$ 0,006 & 0,916 $\pm$ 0,005 \\
+Árvore completa  & 0,925 $\pm$ 0,007 & 0,926 $\pm$ 0,007 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Discussão}
+
+\textbf{Por que os sistemas fuzzy ``intuitivos'' foram mal?} O problema não foi
+a lógica fuzzy, e sim a forma como montamos as entradas. Ao fazer a média de
+várias características, as mais importantes ficaram ``diluídas'' junto com
+outras fracas. Por exemplo, o indicador de Segurança mistura o estado do HTTPS,
+que é muito ligado ao phishing, com o registro DNS, que é pouco ligado.
+
+\textbf{O que a árvore nos ensinou.} A árvore de profundidade 3 escolheu
+sozinha, como primeiras perguntas, justamente o estado do HTTPS e os links da
+página. Na prática, ela se resume a três regras: (1) sem HTTPS confiável, é
+phishing; (2) com HTTPS confiável, mas com links suspeitos e hífen no domínio, é
+phishing; (3) nos outros casos, é legítimo. Quando usamos essas mesmas duas
+características no Fuzzy-Top2, o resultado ficou quase igual ao da árvore.
+
+\textbf{Então o fuzzy é tão bom quanto a árvore?} Quase. Com as entradas
+certas, o Fuzzy-Top2 ficou só 0,6 ponto de F1 atrás da árvore rasa no teste e
+1,6 ponto na validação cruzada, com regras igualmente fáceis de explicar. Mas
+temos que ser honestos sobre um detalhe: como as características desse dataset
+só valem $-1$, 0 ou 1, o Fuzzy-Top2 só gera três valores de risco (17, 50 e
+83). Ou seja, ele funciona como uma tabela de 9 casos, e a parte ``gradual''
+da lógica fuzzy quase não é usada. O Fuzzy-4, por outro lado, dá um risco
+gradual (Figura~\ref{fig:hist}), o que poderia ser útil para mostrar ao usuário
+um aviso como ``risco médio'' em vez de só ``sim'' ou ``não''.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.52\textwidth]{histograma_risco.png}
+\caption{Risco calculado pelo Fuzzy-4 para os sites de teste. A linha
+pontilhada é o limiar de 50.}
+\label{fig:hist}
+\end{figure}
+
+\textbf{Limitações.} O dataset é de 2012 e os golpes mudaram desde então: hoje
+muitos sites de phishing usam HTTPS, o que enfraquece a característica mais
+importante. As características já vêm prontas e arredondadas para $-1$, 0 e 1,
+então não testamos a extração direto de URLs reais. As regras fuzzy foram
+escritas à mão, e outras regras ou funções de pertinência poderiam dar
+resultados diferentes. Por fim, as duas entradas do Fuzzy-Top2 foram escolhidas
+pela correlação no treino, o que é uma forma simples de seleção.
+
+\section{Conclusão}
+
+Respondendo à pergunta de pesquisa: \textbf{um sistema fuzzy com poucas regras
+consegue chegar perto de uma árvore de decisão, mas só quando usa as entradas
+certas}. Os sistemas fuzzy montados pela nossa intuição (F1 de 0,72 e 0,79)
+ficaram bem atrás da árvore. Já o Fuzzy-Top2, com as duas características mais
+importantes e 9 regras, chegou a F1 de 0,894, contra 0,900 da árvore de
+profundidade 3. A árvore continuou um pouco melhor e também é fácil de
+explicar, então nesse dataset o fuzzy não mostrou uma vantagem clara. A maior
+lição do trabalho foi que \textbf{escolher bem as entradas importou mais do que
+a técnica}. Também aprendemos a verificar os dados antes de usar: as linhas
+repetidas inflavam o resultado da árvore. Como trabalho futuro, seria
+interessante testar o sistema com URLs atuais, extraindo as características
+como valores contínuos, onde a lógica fuzzy poderia mostrar mais vantagem.
+
+\bibliographystyle{sbc}
+\bibliography{referencias}
+
+\end{document}
