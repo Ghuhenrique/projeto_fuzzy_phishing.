@@ -21,7 +21,7 @@ python fuzzy_phishing.py     # leva menos de 1 minuto
 No Overleaf: envie a pasta `relatorio/` e compile `main.tex` (pdfLaTeX + BibTeX).
 
 ## Proposta inicial (para entregar antes)
-1. **Integrantes:** (preencher)
+1. **Integrantes:** Gustavo Henrique Cota Pinto e Luan Santos Cavalcante
 2. **Título provisório:** Detecção de Sites de Phishing com Lógica Fuzzy: uma Comparação com Árvores de Decisão
 3. **Problema:** sites de phishing imitam sites verdadeiros para roubar dados; modelos de aprendizado de máquina detectam bem, mas nem sempre explicam a decisão.
 4. **Pergunta:** um sistema fuzzy com poucas regras, a partir de características da URL e do site, detecta phishing tão bem quanto uma árvore de decisão, mesmo sendo mais fácil de explicar?
